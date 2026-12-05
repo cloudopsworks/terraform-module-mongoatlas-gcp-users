@@ -1,56 +1,66 @@
 ##
-# Module-specific inputs for the MongoDB Atlas Users (GCP) module.
+# (c) 2021-2026
+#     Cloud Ops Works LLC - https://cloudops.works/
+#     Find us on:
+#       GitHub: https://github.com/cloudopsworks
+#       WebSite: https://cloudops.works
+#     Distributed Under Apache v2.0 License
+#
+
+## Module inputs
+# This file supplies the unit-specific values used by terragrunt.hcl.
+# Terragrunt injects is_hub, org, spoke_def and extra_tags separately.
+# Uncomment only the settings you need.
+# Keep Atlas credentials out of this file. The generated Atlas provider reads the AWS Secrets Manager configuration
+# from mongodb_atlas.secrets in global-inputs.yaml and uses the ambient AWS credentials to access it.
+# The Google provider region is used to form generated usernames. Enable the Secret Manager API and allow the provider identity to write secrets.
+# The optional project dependency supplies project_id. Otherwise set project_id or project_name here.
+#
+
+## Module-specific inputs for the MongoDB Atlas Users (GCP) module.
 # These values are loaded by terragrunt.hcl as local.local_vars.
 #
-##
 
-# name_prefix: "atlas"  # (Required) Prefix used to compose usernames. Allowed: lowercase letters, numbers, hyphens.
-name_prefix: ""
+name_prefix: ""  # (Required) Prefix used to compose usernames. Allowed: lowercase letters, numbers, hyphens.
 
-# project_id: ""        # (Optional) Atlas Project ID. One of `project_id` or `project_name` required. Default: "".
-project_id: ""
+project_id: ""  # (Optional) Atlas Project ID. One of `project_id` or `project_name` required. Default: "".
 
-# project_name: ""      # (Optional) Atlas Project Name. One of `project_id` or `project_name` required. Default: "".
-project_name: ""
+project_name: ""  # (Optional) Atlas Project Name. One of `project_id` or `project_name` required. Default: "".
 
-# users:                # (Required) Map of MongoDB Atlas users to manage.
-#   <user_key>:
-#     username: "user1" # (Optional) Explicit username. If omitted, composed as `<name_prefix>-<system_name_short>-<key>`.
-#     name_prefix: ""   # (Optional) Per-user prefix. Defaults to var.name_prefix.
-#     auth_database: "admin" # (Optional) Authentication database. Default: "admin".
-#     password_rotation_period: 90 # (Optional) Per-user rotation in days. Overrides var.password_rotation_period.
-#     import: false     # (Optional) Import existing Atlas user. Default: false.
-#     role_name: "readwrite" # (Optional) Role key for Hoop naming. Default: "default".
-#     roles:            # (Required) MongoDB roles.
-#       - role_name: "readWrite" # (Required) Role name.
-#         database_name: "test"  # (Required) Database.
-#         collection_name: ""    # (Optional) Collection scope.
-#     scopes:           # (Optional) Atlas scope bindings.
-#       - name: "cluster-name" # (Required) Cluster name.
-#         type: "CLUSTER"      # (Optional) CLUSTER or DATA_LAKE. Default: "CLUSTER".
-#     connection_strings: # (Optional) Connection string config.
-#       enabled: false  # (Optional) Include connection strings. Default: false.
-#       cluster: ""     # (Required if enabled) Atlas Cluster name.
-#       endpoint_id: "" # (Optional) Private endpoint ID for PrivateLink.
-#       database_name: "" # (Optional) Database name in URI.
-#     hoop:             # (Optional) Per-user Hoop overrides.
-#       import: false   # (Optional) Import existing Hoop connection. Default: false.
-#       access_control: [] # (Optional) Per-user access control groups.
-users: {}
+# users:
+  # app:
+    # username: "user1" # (Optional) Explicit username. If omitted, composed as `<name_prefix|user.name_prefix>-<system_name_short>-<user_key>`. Default: generated.
+    # name_prefix: "prefix1" # (Optional) Per-user prefix. Defaults to var.name_prefix. Default: null.
+    # auth_database: "admin" # (Optional) Authentication database. Default: "admin".
+    # password_rotation_period: 90 # (Optional) Rotation period in days. Overrides var.password_rotation_period. Default: var.password_rotation_period.
+    # import: false # (Optional) When true, imports existing Atlas user. Default: false.
+    # role_name: "readwrite" # (Optional) Role key for Hoop naming. Allowed: readwrite, read, dbadmin, admin, dbowner, owner, clusteradmin. Default: "default".
+    # roles: # (Required) MongoDB roles granted to this user.
+      # - role_name: "readWrite" # (Required) Built-in or custom role. No default.
+        # database_name: "test" # (Required) Target database. No default.
+        # collection_name: "widgets" # (Optional) Collection scope. Default: null.
+    # scopes: # (Optional) Atlas scope bindings.
+      # - name: "cluster-name" # (Required) Cluster or data lake name. No default.
+        # type: "CLUSTER" # (Optional) Allowed: CLUSTER, DATA_LAKE. Default: "CLUSTER".
+    # connection_strings: # (Optional) Connection string generation config.
+      # enabled: false # (Optional) When true, include connection strings. Default: false.
+      # cluster: "cluster0" # (Required if enabled) Atlas Cluster name. No default.
+      # endpoint_id: "" # (Optional) Private endpoint ID. Default: "".
+      # database_name: "" # (Optional) Database name for URI. Default: "".
+    # hoop: # (Optional) Per-user Hoop.dev overrides.
+      # import: false # (Optional) Import existing Hoop connection. Default: false.
+      # access_control: [] # (Optional) Per-user access control merged with global. Default: [].
 
-# hoop:                 # (Optional) Hoop.dev connection metadata output config.
-#   enabled: false      # (Optional) Enable Hoop output. Default: false.
-#   community: true     # (Optional) Community does not support GCP as agent-side provider; hoop_connections will be null. Use enterprise for _envs/gcp/ support. Default: true.
-#   agent_id: ""        # (Required if enabled) Hoop agent UUID.
-#   tags: {}            # (Optional) Tags for Hoop connections.
-#   access_control: []  # (Optional) Global access control groups.
-hoop: {}
+# hoop:
+  # enabled: false # (Optional) Enable Hoop.dev connection output. Default: false.
+  # community: true # (Optional) When true, use community/open-source agent format. Community does not support GCP Secret Manager as agent-side provider; hoop_connections will be null. Use enterprise for _envs/gcp/ support. Default: true.
+  # agent_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" # (Required if enabled) Hoop agent UUID. No default.
+  # tags: # (Optional) Tags for the Hoop connection. Default: {}.
+    # key: "value"
+  # access_control: [] # (Optional) Global access control list. Default: [].
 
 # password_rotation_period: 90 # (Optional) Default rotation in days (1-365). Default: 90.
-# password_rotation_period: 90
 
 # force_reset: false    # (Optional) Force-reset credentials (break-glass). Default: false.
-# force_reset: false
 
 # kms_key_name: null    # (Optional) GCP KMS key name for CMEK encryption. Format: "projects/PROJECT/locations/LOCATION/keyRings/RING/cryptoKeys/KEY". Default: null.
-# kms_key_name: null
