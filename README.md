@@ -56,6 +56,16 @@ We have [*lots of terraform modules*][terraform_modules] that are Open Source an
 
 The wrapper delegates Atlas user creation to the generic users module. It stores each user's generated credentials in a secret and passes the rotation schedule to the users module.
 
+Explicit usernames remain unchanged. The wrapper also preserves generated
+usernames for region values supported by the old core's naming logic.
+For standard GCP regions such as `us-central1`, new implicit usernames
+use the current core's region format.
+
+The core now reads the organizations accessible to the configured Atlas
+credential in addition to resolving the project. Atlas automatically grants
+project-created service accounts and API keys access to the parent
+organization as Organization Member.
+
 ## Usage
 
 
@@ -300,7 +310,7 @@ Set `kms_key_name` when using a customer-managed key. For enterprise Hoop refere
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_mongoatlas_users"></a> [mongoatlas\_users](#module\_mongoatlas\_users) | git::https://github.com/cloudopsworks/terraform-module-mongoatlas-users.git | v1.4.1 |
+| <a name="module_mongoatlas_users"></a> [mongoatlas\_users](#module\_mongoatlas\_users) | git::https://github.com/cloudopsworks/terraform-module-mongoatlas-users.git | v1.4.9 |
 | <a name="module_tags"></a> [tags](#module\_tags) | cloudopsworks/tags/local | 1.0.10 |
 
 ## Resources

@@ -32,6 +32,16 @@ description: |-
 introduction: |-
   The wrapper delegates Atlas user creation to the generic users module. It stores each user's generated credentials in a secret and passes the rotation schedule to the users module.
 
+  Explicit usernames remain unchanged. The wrapper also preserves generated
+  usernames for region values supported by the old core's naming logic.
+  For standard GCP regions such as `us-central1`, new implicit usernames
+  use the current core's region format.
+
+  The core now reads the organizations accessible to the configured Atlas
+  credential in addition to resolving the project. Atlas automatically grants
+  project-created service accounts and API keys access to the parent
+  organization as Organization Member.
+
 usage: |-
   From the infrastructure repository, create the unit under its environment,
   region, and spoke. Set `release_tag` to a published module release.
