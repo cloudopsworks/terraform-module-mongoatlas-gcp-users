@@ -30,7 +30,7 @@ locals {
 }
 
 module "mongoatlas_users" {
-  source = "git::https://github.com/cloudopsworks/terraform-module-mongoatlas-users.git?ref=v1.4.9"
+  source = "git::https://github.com/cloudopsworks/terraform-module-mongoatlas-users.git?ref=v1.4.10"
 
   is_hub     = var.is_hub
   spoke_def  = var.spoke_def
